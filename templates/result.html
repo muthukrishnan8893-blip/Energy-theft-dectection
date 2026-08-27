@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block page_title %}Prediction Result{% endblock %}
+{% block content %}
+<div class="result-heading result-heading-modern" id="result-alert" data-theft="{{ 'true' if is_theft else 'false' }}">
+  <div><div class="panel-kicker">Case file / automated screening</div><h2>Prediction Result</h2><p>AI assessment generated from the submitted meter telemetry.</p></div>
+  <a class="btn btn-primary" href="/predict"><i class="bi bi-plus-lg"></i> New prediction</a>
+</div>
+
+<div class="result-grid result-grid-modern">
+  <section class="result-card result-status-card result-status-modern {% if is_theft %}is-danger{% else %}is-safe{% endif %}">
+    <div class="result-card-top"><span class="case-label"><i class="bi bi-broadcast"></i> GRID SCREENING</span><span class="case-state">CASE CLOSED</span></div>
+    <div class="risk-score-wrap">
+      <div class="risk-score" style="--score: {{ confidence }}%;"><div><strong>{{ confidence }}%</strong><span>confidence</span></div></div>
+      <div><div class="panel-kicker">Model decision</div><h3>{{ prediction }}</h3>
+    {% if is_theft %}
+      <p class="result-note"><i class="bi bi-exclamation-triangle-fill"></i> Potential theft detected. Recommend manual inspection.</p>
+    {% else %}
+      <p class="result-note"><i class="bi bi-check-circle-fill"></i> Consumption pattern appears normal.</p>
+    {% endif %}
+      </div>
+    </div>
+    <div class="decision-footer"><span>Screening status</span><strong>{% if is_theft %}INVESTIGATION ADVISED{% else %}WITHIN NORMAL RANGE{% endif %}</strong>{% if is_theft %}<button class="alert-replay" type="button" aria-label="Replay theft alert"><i class="bi bi-volume-up-fill"></i> Replay alert</button>{% endif %}</div>
+  </section>
+
+  <section class="result-card explain-card">
+    <div class="result-card-top"><div><div class="panel-kicker">Explainable AI</div><h5>Why this was flagged</h5></div><i class="bi bi-search result-accent-icon"></i></div>
+    <p class="explain-intro">Telemetry signals that influenced this screening:</p>
+    <ul class="explain-list">
+      {% for reason in explanation_reasons %}<li><i class="bi bi-arrow-up-right-circle-fill"></i><span>{{ reason }}</span></li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="result-card chart-card chart-card-modern">
+    <div class="result-card-top"><div><div class="panel-kicker">Risk dial / live score</div><h5>Prediction probability</h5></div><i class="bi bi-radar result-accent-icon"></i></div>
+    <div class="result-chart-wrap">
+      <canvas id="predictionChart" data-confidence="{{ theft_probability }}"></canvas>
+    </div>
+  </section>
+</div>
+
+<section class="result-card input-summary-card input-summary-modern">
+  <div class="result-card-top"><div><div class="panel-kicker">Source telemetry / meter snapshot</div><h5>Input summary</h5></div><span class="telemetry-id"><i class="bi bi-cpu"></i> RF-ENGINE <b>ONLINE</b></span></div>
+  <div class="input-summary-grid">
+    <div class="telemetry-cell"><i class="bi bi-lightning-charge"></i><span>Voltage <b>V</b></span><strong>{{ input['Voltage'] }}</strong></div>
+    <div class="telemetry-cell"><i class="bi bi-speedometer2"></i><span>Current <b>A</b></span><strong>{{ input['Current'] }}</strong></div>
+    <div class="telemetry-cell"><i class="bi bi-plug"></i><span>Power <b>W</b></span><strong>{{ input['Power'] }}</strong></div>
+    <div class="telemetry-cell"><i class="bi bi-battery-charging"></i><span>Energy consumed <b>kWh</b></span><strong>{{ input['Energy_Consumed'] }}</strong></div>
+    <div class="telemetry-cell"><i class="bi bi-clock"></i><span>Reading hour <b>24H</b></span><strong>{{ input['Hour'] }}</strong></div>
+    <div class="telemetry-cell"><i class="bi bi-calendar3"></i><span>Reading day <b>DAY</b></span><strong>{{ input['Day'] }}</strong></div>
+    <div class="telemetry-cell"><i class="bi bi-person-badge"></i><span>Consumer type <b>CLASS</b></span><strong>{{ input['Consumer_Type'] }}</strong></div>
+    <div class="telemetry-cell"><i class="bi bi-geo-alt"></i><span>Service area <b>ZONE</b></span><strong>{{ input['Area'] }}</strong></div>
+  </div>
+</section>
+
+<p>
+  <a class="btn btn-outline-light" href="/dashboard">View Dashboard</a>
+  <a class="btn btn-link" href="/history">View History</a>
+</p>
+{% endblock %}

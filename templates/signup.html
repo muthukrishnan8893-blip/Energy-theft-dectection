@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-panel">
+    <div class="eyebrow">New workspace account</div>
+    <h1>Create your GridGuard AI account</h1>
+    <p class="hero-copy">Create secure access to predictions, monitoring dashboards, and investigation history.</p>
+    <form method="post" class="auth-form">
+      <label class="form-label" for="username">Username</label>
+      <input class="form-control" id="username" name="username" minlength="3" maxlength="40" autocomplete="username" required autofocus>
+      <label class="form-label" for="password">Password</label>
+      <input class="form-control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+      <label class="form-label" for="confirm_password">Confirm password</label>
+      <input class="form-control" id="confirm_password" name="confirm_password" type="password" minlength="8" autocomplete="new-password" required>
+      <button class="btn btn-primary btn-hero" type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

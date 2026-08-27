@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-heading">
+  <div>
+    <div class="eyebrow">Operations center</div>
+    <h1>Energy intelligence dashboard</h1>
+    <p>Monitor consumption signals and prioritize unusual activity.</p>
+  </div>
+  <a class="btn btn-primary dashboard-action" href="{{ url_for('predict') }}"><i class="bi bi-plus-lg"></i> New prediction</a>
+</section>
+
+{% if stats.theft > 0 %}
+<section class="theft-alert-banner" role="alert">
+  <div class="theft-alert-symbol"><i class="bi bi-lightning-charge-fill"></i></div>
+  <div class="theft-alert-copy"><span>URGENT GRID NOTICE</span><strong>ELECTRICITY THEFT ALERT</strong><p>{{ stats.theft }} potential theft case{{ 's' if stats.theft != 1 else '' }} require investigation.</p></div>
+  <a class="theft-alert-action" href="{{ url_for('history') }}">Review cases <i class="bi bi-arrow-up-right"></i></a>
+</section>
+{% endif %}
+
+<div class="kpi-grid">
+  <div class="kpi-card total">
+    <div class="kpi-icon"><i class="bi bi-activity"></i></div>
+    <div><span>Total predictions</span><strong>{{ stats.total }}</strong></div>
+    <small>All recorded checks</small>
+  </div>
+  <div class="kpi-card normal">
+    <div class="kpi-icon"><i class="bi bi-shield-check"></i></div>
+    <div><span>Normal cases</span><strong>{{ stats.normal }}</strong></div>
+    <small>Stable consumption signals</small>
+  </div>
+  <div class="kpi-card theft">
+    <div class="kpi-icon"><i class="bi bi-exclamation-triangle"></i></div>
+    <div><span>Potential theft</span><strong>{{ stats.theft }}</strong></div>
+    <small>Needs investigation</small>
+  </div>
+  <div class="kpi-card model">
+    <div class="kpi-icon"><i class="bi bi-cpu"></i></div>
+    <div><span>Detection model</span><strong>{{ model_acc }}</strong></div>
+    <small>{{ model_metrics.get('accuracy', 'N/A') }}% validation accuracy</small>
+  </div>
+</div>
+
+<section class="metrics-strip card glass">
+  <div class="panel-heading">
+    <div><span class="panel-kicker">Model health</span><h5>Validation performance</h5></div>
+    <span class="test-count">{{ model_metrics.get('test_samples', 0) }} test samples</span>
+  </div>
+  <div class="metric-bars">
+    {% for label, key, color in [('Accuracy', 'accuracy', 'cyan'), ('Precision', 'precision', 'green'), ('Recall', 'recall', 'amber'), ('F1 score', 'f1', 'purple')] %}
+    <div class="metric-bar-row"><div><span>{{ label }}</span><strong>{{ model_metrics.get(key, 0) }}%</strong></div><div class="metric-track"><i class="{{ color }}" style="width: {{ model_metrics.get(key, 0) }}%"></i></div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="dashboard-layout">
+  <div class="dashboard-chart card glass">
+    <div class="panel-heading">
+      <div><span class="panel-kicker">Overview</span><h5>Prediction split</h5></div>
+      <i class="bi bi-pie-chart"></i>
+    </div>
+    <canvas id="chart1"></canvas>
+  </div>
+  <div class="dashboard-chart card glass">
+    <div class="panel-heading">
+      <div><span class="panel-kicker">Last 20 checks</span><h5>Recent risk checks</h5></div>
+      <i class="bi bi-bar-chart-line"></i>
+    </div>
+    <canvas id="chart2"></canvas>
+  </div>
+</div>
+
+<div class="analytics-heading"><div><span class="panel-kicker">Advanced analytics</span><h5>Investigation intelligence</h5></div><span>THEFT PATTERNS / LIVE DATA</span></div>
+<div class="analytics-grid">
+  <section class="analytics-card"><div class="panel-heading"><div><span class="panel-kicker">Trend analysis</span><h5>Daily theft trend</h5></div><i class="bi bi-activity"></i></div><canvas id="trendChart"></canvas></section>
+  <section class="analytics-card"><div class="panel-heading"><div><span class="panel-kicker">Distribution</span><h5>Consumer type risk</h5></div><i class="bi bi-people"></i></div><canvas id="consumerChart"></canvas></section>
+  <section class="analytics-card"><div class="panel-heading"><div><span class="panel-kicker">Network view</span><h5>Area-wise incidents</h5></div><i class="bi bi-diagram-3"></i></div><canvas id="areaChart"></canvas></section>
+  <section class="analytics-card high-risk-card"><div class="panel-heading"><div><span class="panel-kicker">Priority queue</span><h5>High-risk consumers</h5></div><i class="bi bi-person-exclamation"></i></div>
+    {% if analytics.high_risk %}<div class="risk-list">{% for row in analytics.high_risk %}<div class="risk-row"><span class="risk-rank">0{{ loop.index }}</span><div><strong>{{ row[11] or 'Central Feeder' }}</strong><small>{{ row[7] }} / Case #{{ row[0] }}</small></div><b>{{ row[9] }}%</b></div>{% endfor %}</div>{% else %}<div class="empty-state"><i class="bi bi-shield-check"></i><strong>No high-risk cases</strong></div>{% endif %}
+  </section>
+</div>
+
+<section class="map-panel">
+  <div class="panel-heading"><div><span class="panel-kicker">Government network view</span><h5>Zone &amp; feeder risk map</h5></div><span class="map-status"><i class="bi bi-circle-fill"></i> RED = HIGH RISK</span></div>
+  <div class="map-layout"><div id="riskMap" aria-label="Government area theft risk map"></div><div class="area-ranking"><span class="panel-kicker">High-risk areas</span>{% if analytics.areas %}{% for area, count in analytics.areas.items()|sort(attribute='1', reverse=true) %}<div class="area-rank"><span class="area-dot"></span><div><strong>{{ area }}</strong><small>{{ count }} theft case{{ 's' if count != 1 else '' }}</small></div><b>{{ ((count / stats.theft) * 100)|round(0)|int }}%</b></div>{% endfor %}{% else %}<div class="empty-state"><i class="bi bi-geo"></i><strong>No area incidents yet</strong></div>{% endif %}</div></div>
+</section>
+
+<section class="activity-panel card glass">
+  <div class="panel-heading">
+    <div><span class="panel-kicker">Live log</span><h5>Recent activity</h5></div>
+    <a href="{{ url_for('history') }}">View history <i class="bi bi-arrow-up-right"></i></a>
+  </div>
+  {% if preds %}
+  <div class="table-responsive">
+    <table class="table activity-table align-middle">
+      <thead><tr><th>Case</th><th>Consumer</th><th>Result</th><th>Confidence</th><th>Time</th></tr></thead>
+      <tbody>
+        {% for row in preds[:5] %}
+        <tr>
+          <td><span class="case-id">#{{ row[0] }}</span></td>
+          <td>{{ row[7] }}</td>
+          <td><span class="status-badge {{ 'danger' if row[8] != 'Normal' else 'success' }}"><i class="bi {{ 'bi-exclamation-circle' if row[8] != 'Normal' else 'bi-check-circle' }}"></i>{{ row[8] }}</span></td>
+          <td>{{ row[9] }}%</td>
+          <td class="timestamp">{{ row[10][:16].replace('T', ' ') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-inbox"></i><strong>No predictions yet</strong><span>Run your first prediction to populate this activity log.</span></div>
+  {% endif %}
+</section>
+
+<script type="application/json" id="dashboard-data">{{ {'stats': stats, 'preds': preds, 'analytics': analytics} | tojson }}</script>
+
+{% endblock %}

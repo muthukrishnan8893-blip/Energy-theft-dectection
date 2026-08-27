@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero-section row align-items-center g-4">
+  <div class="col-lg-7">
+    <div class="eyebrow">Smart utility intelligence</div>
+    <h1>Detect energy theft before it affects the grid.</h1>
+    <p class="lead hero-copy">
+      Monitor electrical anomalies with AI-driven insights, live risk scoring, and historical tracking built for modern utility operations.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-hero" href="/predict">Start Prediction</a>
+      <a class="btn btn-secondary btn-hero" href="/dashboard">View Dashboard</a>
+    </div>
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <span class="stat-label">Model</span>
+        <strong>Random Forest</strong>
+      </div>
+      <div class="mini-stat">
+        <span class="stat-label">Insights</span>
+        <strong>Real-time</strong>
+      </div>
+      <div class="mini-stat">
+        <span class="stat-label">Tracking</span>
+        <strong>SQLite</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="hero-card">
+      <div class="status-head">
+        <span class="status-dot"></span>
+        <span>System overview</span>
+      </div>
+
+      <div class="risk-box">
+        <div>
+          <small>Threat score</small>
+          <h2>24.8%</h2>
+        </div>
+        <span class="risk-pill warning">Watch list</span>
+      </div>
+
+      <div class="metric-list">
+        <div class="metric-item">
+          <span>Peak voltage drift</span>
+          <strong>+6.2%</strong>
+        </div>
+        <div class="metric-item">
+          <span>Unusual consumption</span>
+          <strong>13 cases</strong>
+        </div>
+        <div class="metric-item">
+          <span>Grid integrity</span>
+          <strong>92.4%</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="module-heading"><div><span class="panel-kicker">Operations toolkit</span><h2>Grid intelligence modules</h2></div><span class="module-count">04 ACTIVE MODULES</span></div>
+<section class="feature-grid">
+  <a class="feature-card feature-link" href="{{ url_for('predict') }}">
+    <div class="icon-wrap cyan"><i class="bi bi-robot"></i></div>
+    <div class="feature-topline"><span>01 / SCREEN</span><i class="bi bi-arrow-up-right"></i></div>
+    <h5>AI Detection</h5>
+    <p>Uses pattern-based intelligence to highlight suspicious consumption behavior.</p>
+    <span class="feature-action">Open prediction <i class="bi bi-arrow-up-right"></i></span>
+  </a>
+  <a class="feature-card feature-link" href="{{ url_for('predict') }}">
+    <div class="icon-wrap green"><i class="bi bi-graph-up-arrow"></i></div>
+    <div class="feature-topline"><span>02 / ANALYZE</span><i class="bi bi-arrow-up-right"></i></div>
+    <h5>Consumption Insight</h5>
+    <p>Turns raw utility data into readable anomalies and operational clarity.</p>
+    <span class="feature-action">Analyze telemetry <i class="bi bi-arrow-up-right"></i></span>
+  </a>
+  <a class="feature-card feature-link" href="{{ url_for('dashboard') }}">
+    <div class="icon-wrap purple"><i class="bi bi-bar-chart"></i></div>
+    <div class="feature-topline"><span>03 / MONITOR</span><i class="bi bi-arrow-up-right"></i></div>
+    <h5>Dashboard View</h5>
+    <p>Real-time visual summaries help prioritize investigation and reduce losses.</p>
+    <span class="feature-action">Open dashboard <i class="bi bi-arrow-up-right"></i></span>
+  </a>
+  <a class="feature-card feature-link" href="{{ url_for('history') }}">
+    <div class="icon-wrap orange"><i class="bi bi-clock-history"></i></div>
+    <div class="feature-topline"><span>04 / AUDIT</span><i class="bi bi-arrow-up-right"></i></div>
+    <h5>History Logs</h5>
+    <p>Tracks predictions and confidence levels for audit-friendly monitoring.</p>
+    <span class="feature-action">View reports <i class="bi bi-arrow-up-right"></i></span>
+  </a>
+</section>
+{% endblock %}

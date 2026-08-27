@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+<h2>Prediction History</h2>
+<table class="table table-dark table-striped">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Voltage</th>
+      <th>Current</th>
+      <th>Power</th>
+      <th>Energy</th>
+      <th>Consumer Type</th>
+      <th>Area</th>
+      <th>Prediction</th>
+      <th>Confidence</th>
+      <th>Timestamp</th>
+      <th>Investigation</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr class="{% if r[8]=='Normal' %}table-success{% else %}table-danger{% endif %}">
+      <td>{{ r[0] }}</td>
+      <td>{{ r[1] }}</td>
+      <td>{{ r[2] }}</td>
+      <td>{{ r[3] }}</td>
+      <td>{{ r[4] }}</td>
+      <td>{{ r[7] }}</td>
+      <td>{{ r[11] or 'Central Feeder' }}</td>
+      <td>{{ r[8] }}</td>
+      <td>{{ r[9] }}%</td>
+      <td>{{ r[10] }}</td>
+      <td class="investigation-cell">
+        {% if session.get('role') in ['admin', 'officer'] %}
+        <form action="/investigation/{{ r[0] }}" method="post" class="case-form">
+          <select name="inspection_status" class="form-select form-select-sm">
+            {% for status in ['Pending', 'In Progress', 'Resolved'] %}<option {% if (r[14] or 'Pending') == status %}selected{% endif %}>{{ status }}</option>{% endfor %}
+          </select>
+          <input name="assigned_officer" class="form-control form-control-sm" value="{{ r[12] or '' }}" placeholder="Assign officer">
+          <textarea name="officer_notes" class="form-control form-control-sm" rows="2" placeholder="Officer notes">{{ r[13] or '' }}</textarea>
+          <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-save"></i> Save case</button>
+        </form>
+        <form action="/delete/{{r[0]}}" method="post" onsubmit="return confirm('Delete entry?')" class="delete-form">
+          <button class="btn btn-sm btn-outline-light" type="submit"><i class="bi bi-trash"></i> Delete</button>
+        </form>
+        {% else %}
+        <span class="viewer-note"><i class="bi bi-eye"></i> Read-only access</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p><a class="btn btn-outline-light" href="/export">Export CSV</a></p>
+{% endblock %}

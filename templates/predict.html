@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block page_title %}New Prediction{% endblock %}
+{% block content %}
+<div class="workspace-heading">
+  <div><span class="panel-kicker">AI-assisted field assessment</span><h2>Predict Energy Theft</h2><p>Enter the latest meter telemetry for an instant risk assessment.</p></div>
+  <div class="assessment-badge"><i class="bi bi-cpu"></i><span>MODEL READY</span></div>
+</div>
+<div class="prediction-workspace">
+  <section class="input-panel">
+    <div class="panel-heading"><div><span class="panel-kicker">Meter telemetry</span><h5>Assessment inputs</h5></div><i class="bi bi-broadcast-pin"></i></div>
+    <form method="post" action="/predict" class="row g-3">
+      <div class="col-md-4"><label class="form-label">Voltage</label><input name="Voltage" class="form-control" type="number" step="0.01" inputmode="decimal" value="230" required><small class="field-unit">volts</small></div>
+      <div class="col-md-4"><label class="form-label">Current</label><input name="Current" class="form-control" type="number" step="0.01" inputmode="decimal" value="5.0" required><small class="field-unit">amps</small></div>
+      <div class="col-md-4"><label class="form-label">Power</label><input name="Power" class="form-control" type="number" step="0.01" inputmode="decimal" value="1150" required><small class="field-unit">watts</small></div>
+      <div class="col-md-4"><label class="form-label">Energy Consumed</label><input name="Energy_Consumed" class="form-control" type="number" step="0.001" inputmode="decimal" value="1.15" required><small class="field-unit">kilowatt-hours</small></div>
+      <div class="col-md-2"><label class="form-label">Hour</label><input name="Hour" class="form-control" type="number" min="0" max="23" value="14" required><small class="field-unit">0 - 23</small></div>
+      <div class="col-md-2"><label class="form-label">Day</label><input name="Day" class="form-control" type="number" min="1" max="31" value="15" required><small class="field-unit">1 - 31</small></div>
+      <div class="col-md-4"><label class="form-label">Consumer Type</label><select name="Consumer_Type" class="form-select"><option>Residential</option><option>Commercial</option><option>Industrial</option></select><small class="field-unit">meter classification</small></div>
+      <div class="col-md-4"><label class="form-label">Service Area</label><select name="Area" class="form-select"><option>Central Feeder</option><option>North Zone</option><option>South Zone</option><option>East Zone</option><option>West Zone</option></select><small class="field-unit">distribution area</small></div>
+      <div class="col-12 form-submit"><button class="btn btn-primary"><i class="bi bi-lightning-charge-fill"></i> Run risk assessment</button><span><i class="bi bi-lock"></i> Results are logged securely</span></div>
+    </form>
+  </section>
+  <aside class="assessment-panel">
+    <div class="panel-kicker">Assessment monitor</div>
+    <div class="monitor-icon"><i class="bi bi-activity"></i></div>
+    <h4>Ready for telemetry</h4>
+    <p>The model compares electrical patterns against verified normal and theft signatures.</p>
+    <div class="monitor-line"><span>Input status</span><strong><i class="bi bi-check-circle-fill"></i> Complete</strong></div>
+    <div class="monitor-line"><span>Model engine</span><strong>Random Forest</strong></div>
+    <div class="monitor-line"><span>Output</span><strong>Risk + confidence</strong></div>
+  </aside>
+</div>
+{% endblock %}

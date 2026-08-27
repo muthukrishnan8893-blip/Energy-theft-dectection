@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block page_title %}Secure Access{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-visual">
+    <div class="auth-brand-mark"><i class="bi bi-lightning-charge-fill"></i></div>
+    <span class="auth-overline">NATIONAL GRID INTELLIGENCE</span>
+    <h2>Secure access to<br><strong>electricity operations.</strong></h2>
+    <p>Monitor meter signals, investigate anomalies, and protect the distribution network from one secure workspace.</p>
+    <div class="auth-status"><span class="live-dot"></span><strong>ALL SYSTEMS OPERATIONAL</strong></div>
+    <div class="auth-stat-row"><span><strong>24/7</strong> monitoring</span><span><strong>AI</strong> screening</span></div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-panel-kicker"><i class="bi bi-shield-lock-fill"></i> AUTHORIZED PERSONNEL ONLY</div>
+    <h1>Welcome back</h1>
+    <p class="hero-copy">Sign in to continue to your grid monitoring workspace.</p>
+    <form method="post" class="auth-form">
+      <label class="form-label" for="username"><i class="bi bi-person"></i> Username</label>
+      <input class="form-control" id="username" name="username" autocomplete="username" placeholder="Enter your username" required autofocus>
+      <label class="form-label" for="password"><i class="bi bi-key"></i> Password</label>
+      <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+      <button class="btn btn-primary btn-hero" type="submit"><i class="bi bi-arrow-right-circle"></i> Sign in securely</button>
+    </form>
+    <div class="auth-secure-note"><i class="bi bi-lock-fill"></i><span>Your session is protected with secure encryption.</span></div>
+    <p class="auth-switch">New operator? <a href="{{ url_for('signup') }}">Create an account <i class="bi bi-arrow-up-right"></i></a></p>
+  </div>
+</div>
+{% endblock %}

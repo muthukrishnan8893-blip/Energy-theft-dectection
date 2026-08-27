@@ -1,0 +1,7 @@
+{
+  "accuracy": 96.0,
+  "precision": 100.0,
+  "recall": 38.46,
+  "f1": 55.56,
+  "test_samples": 400
+}
